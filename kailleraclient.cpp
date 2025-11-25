@@ -20,10 +20,23 @@ HWND mainHwnd;
 
 extern "C" {
 
+/**
+ * @brief Retrieves the version of the Kaillera client DLL.
+ *
+ * @param version Pointer to a char buffer to receive the version string.
+ * @return int Always returns the length of the version string.
+ */
 DLLEXP kailleraGetVersion(char *version) {
   return (int)strcpy(version, myVersion);
 }
 
+/**
+ * @brief Initializes the Kaillera client.
+ *
+ * Loads configuration from 'supraclient.ini' and sets up initial state.
+ *
+ * @return int Always returns 0.
+ */
 DLLEXP kailleraInit() {
 
   ifstream config;
@@ -353,12 +366,28 @@ DLLEXP kailleraInit() {
   return 0;
 }
 
+/**
+ * @brief Shuts down the Kaillera client.
+ *
+ * Destroys the main windows and cleans up resources.
+ *
+ * @return int Always returns 0.
+ */
 DLLEXP kailleraShutdown() {
   DestroyWindow(form1);
   DestroyWindow(mainHwnd);
   return 0;
 }
 
+/**
+ * @brief Configures the Kaillera client with application info and callbacks.
+ *
+ * Processes the game list provided by the emulator, sorts it, and creates
+ * the game selection menus.
+ *
+ * @param infosp Pointer to kailleraInfos structure.
+ * @return int Always returns 0.
+ */
 DLLEXP kailleraSetInfos(kailleraInfos *infosp) {
   long i;
   short strSize;
@@ -767,6 +796,14 @@ DLLEXP kailleraSetInfos(kailleraInfos *infosp) {
   return 0;
 }
 
+/**
+ * @brief Opens the Kaillera server selection dialog.
+ *
+ * Creates the main client window and initializes common controls.
+ *
+ * @param parent Handle to the parent window.
+ * @return int Returns the result of the window creation (handle cast to int).
+ */
 DLLEXP kailleraSelectServerDialog(HWND parent) {
   MSG msg;         // Used to get messages from the thread's message queue
   WNDCLASSEX wcex; // Used to register window class information
