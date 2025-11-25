@@ -3,16 +3,16 @@
   (c) 2001 Christophe Thibault
 
   History:
- 0.84:
- * added moreInfos callback
+  0.84:
+  * added moreInfos callback
   0.83: added clientDropped callback
   0.8 : added
- * in-game chat function/callback
+  * in-game chat function/callback
   0.72: added kailleraEndGame() method
- added
- * kailleraGetVersion() method
+  added
+  * kailleraGetVersion() method
   0.7:  modified kailleraModifyPlayValues
- * behaviour
+  * behaviour
 */
 
 #ifndef KAILLERA_CLIENT_H
@@ -34,137 +34,128 @@
 extern "C" {
 #endif
 
+/**
+ * @brief Structure containing information about the client application and
+ * callbacks.
+ *
+ * This structure is passed to kailleraSetInfos to configure the client.
+ */
 typedef struct {
-  char *appName;
-  char *gameList;
+  char *appName;  /**< Name of the application (emulator). Max 128 chars. */
+  char *gameList; /**< List of available games, separated by NULL chars, ending
+                     with double NULL. */
 
+  /**
+   * @brief Callback function called when a new game starts.
+   *
+   * @param game Name of the selected game.
+   * @param player Player number (1-8). 0 for spectator.
+   * @param numplayers Total number of players in the game.
+   * @return int Return value is currently unused.
+   */
   int(WINAPI *gameCallback)(char *game, int player, int numplayers);
 
+  /**
+   * @brief Callback function called when a chat message is received.
+   *
+   * @param nick The nickname of the sender.
+   * @param text The message text.
+   */
   void(WINAPI *chatReceivedCallback)(char *nick, char *text);
+
+  /**
+   * @brief Callback function called when a client drops from the game.
+   *
+   * @param nick The nickname of the dropped client.
+   * @param playernb The player number of the dropped client.
+   */
   void(WINAPI *clientDroppedCallback)(char *nick, int playernb);
 
+  /**
+   * @brief Callback function called when "More infos" is selected for a game.
+   *
+   * @param gamename The name of the game to show info for.
+   */
   void(WINAPI *moreInfosCallback)(char *gamename);
 } kailleraInfos;
 
-/*
-   kailleraGetVersion
-   Call this method to retrieve kailleraclient.dll's
- * version
-   - version must point to a char[16] buffer
-*/
+/**
+ * @brief Retrieves the version of the Kaillera client DLL.
+ *
+ * @param version Pointer to a char[16] buffer to receive the version string.
+ * @return int Standard success/error code (usually 0 for success).
+ */
 DLLEXP kailleraGetVersion(char *version);
-/*
-   kailleraInit:
-   Call this method when your program starts
-*/
+
+/**
+ * @brief Initializes the Kaillera client.
+ *
+ * Call this method when your program starts.
+ *
+ * @return int Standard success/error code.
+ */
 DLLEXP kailleraInit();
-/*
-   kailleraShutdown:
-   Call this method when your program ends
-*/
+
+/**
+ * @brief Shuts down the Kaillera client.
+ *
+ * Call this method when your program ends to clean up resources.
+ *
+ * @return int Standard success/error code.
+ */
 DLLEXP kailleraShutdown();
-/*
-   kailleraSetInfos:
-   Use this method for setting up various infos:
 
- * Required:
-   - appName must be 128 chars max.
-   - gameList is composed of
- * all the game names separated by a NULL char (\0).
-     The list ends with 2
- * NULL chars (\0\0).
-     Be sure to only put available games there.
-   -
- * gameCallback will be the function called when a new game starts
-     game ->
- * name of the selected game
-     player -> player number (1-8). 0 for
- * spectator.
-     numplayers -> number of players in the game (1-8)
-
-
- * Optional:
-   - chatReceivedCallback will be the function called when a chat
- * line text
-     has been received. Set it to NULL if you don't need/want this
- * callback.
-   - clientDroppedCallback will be the function called when a
- * client drops
-     from the current game. Set it to NULL if you don't
- * need/want this callback.
-   - moreInfosCallback will be the function called
- * when the user selects
-     "More infos about this game..." in the game list
- * context menu.
-     Set it to NULL if you don't need/want this feature.
-*/
+/**
+ * @brief Configures the Kaillera client with application info and callbacks.
+ *
+ * @param infos Pointer to a kailleraInfos structure containing configuration.
+ * @return int Standard success/error code.
+ */
 DLLEXP kailleraSetInfos(kailleraInfos *infos);
-/*
-   kailleraSelectServerDialog:
-   Use this method for launching the Kaillera
- * server dialog
-*/
+
+/**
+ * @brief Opens the Kaillera server selection dialog.
+ *
+ * This is the main entry point for the user interface.
+ *
+ * @param parent Handle to the parent window.
+ * @return int Standard success/error code.
+ */
 DLLEXP kailleraSelectServerDialog(HWND parent);
 
-/*
-   kailleraModifyPlayValues:
-   You must call this method at every frame
- * after you retrieved values from your
-   input devices. This method will
- * record/bufferize the values you send in and
-   will manage to mix them with
- * the other players.
-
-   Basically, each players sends his values and receive
- * all players values
-   concatened.
-
-   e.g:
-   t   - player 1 sends "867F" -
- * player 2 sends "964F"
-   t+1 - player 1 receives "867F964F"     - player 2
- * receives "867F964F"
-
-   you may want to look at the modified MAME source code
- * available on kaillera's
-   home page to have a working example out of this
- * (look in inptport.c)
-
-   Ideally, your input values should be defined like 1
- * bit for a given key,
-   which has to be unset when the key is not pressed and
- * set when the key is
-   pressed.
-
-   The size of the values you pass to this
- * function is the size for ONE player's
-   values. Also, it must be the SAME
- * for a given game and should be kept to a
-   minimum (for network speed and
- * latency issues).
-
-   Be sure that the values parameters has enough space for
- * receiving all inputs
-   from all players (8 players max.)
-
-   returns: length
- * received or -1 on network error (player no more in the game)
-*/
+/**
+ * @brief Synchronizes input values between players.
+ *
+ * You must call this method at every frame after retrieving values from input
+ * devices. It records/buffers your values and mixes them with other players'
+ * values.
+ *
+ * Ideally, input values should be defined like 1 bit for a given key.
+ * The size of values must be the SAME for a given game and kept to a minimum.
+ *
+ * @param values Pointer to the buffer containing local input values. On return,
+ * contains mixed values from all players. Ensure this buffer is large enough
+ * for all players (size * 8).
+ * @param size Size of ONE player's input values in bytes.
+ * @return int Length received or -1 on network error.
+ */
 DLLEXP kailleraModifyPlayValues(void *values, int size);
 
-/*
-    kailleraChatSend
-    Use this function to send a line of chat text during
- * a game
-*/
+/**
+ * @brief Sends a chat message during a game.
+ *
+ * @param text The text message to send.
+ * @return int Standard success/error code.
+ */
 DLLEXP kailleraChatSend(char *text);
 
-/*
-    kailleraEndGame:
-    Your emulation thread must call this method when the
- * user stops the
-   emulation
-*/
+/**
+ * @brief Ends the current game session.
+ *
+ * Your emulation thread must call this method when the user stops emulation.
+ *
+ * @return int Standard success/error code.
+ */
 DLLEXP kailleraEndGame();
 
 #ifdef __cplusplus

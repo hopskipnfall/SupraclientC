@@ -1,74 +1,132 @@
 // Prototypes
+
+// ============================================================================
+// Network Message Handlers
+// ============================================================================
+
 // 0x01 - User Quit Notification
+// Called when a user leaves the server.
 void userQuitNotification(unsigned short position, int slot);
 void userQuitRequest();
+
 // 0x02 - User Joined
+// Called when a new user joins the server.
 void userJoined(unsigned short position, int slot);
+
 // 0x03 - User Login Information
+// Processes login response from the server.
 void userLoginInformation(short lenUsername, short lenEmulator);
+
 // 0x04 - Server Status
+// Updates server status information.
 void serverStatus(unsigned short position, int slot);
+
 // 0x05 - ACK
+// Acknowledgment message handler.
 void serverToClientAck();
+
 // 0x07 - Global Chat Notification
+// Handles incoming global chat messages.
 void globalChatNotification(unsigned short position, int slot);
 void globalChatRequest();
+
 // 0x08 - Game Chat Notification
+// Handles incoming game chat messages.
 void gameChatNotification(unsigned short position, int slot);
 void gameChatRequest();
+
 // 0x09 - Client Keep Alive
+// Sends keep-alive packets to the server.
 void clientKeepAlive();
+
 // 0x0A - Create Game Notification
+// Called when a new game is created on the server.
 void createGameNotification(unsigned short position, int slot);
 void createGameRequest();
+
 // 0x0B - Quit Game Notification
+// Called when a user quits a game.
 void quitGameNotification(unsigned short position, int slot);
 void quitGameRequest();
+
 // 0x0C - Join Game Notification
+// Called when a user joins a game.
 void joinGameNotification(unsigned short position, int slot);
 void joinGameRequest();
+
 // 0x0D - Player Information
+// Updates player information in a game.
 void playerInformation(unsigned short position, int slot);
+
 // 0x0E - Update Game Status
+// Updates the status of a game (e.g., playing, waiting).
 void updateGameStatus(unsigned short position, int slot);
+
 // 0x0F - Kick Request
+// Request to kick a user from the game.
 void kickRequest();
+
 // 0x10 - Close Game Notification
+// Called when a game is closed.
 void closeGameNotification(unsigned short position, int slot);
+
 // 0x11 - Start Game Notification
+// Called when the game host starts the game.
 void startGameNotification(unsigned short position, int slot);
 void startGameRequest();
+
 // 0x12 - Game Data
+// Handles incoming game input data.
 void gameDataRecv(unsigned short position, int slot);
 void gameDataSend();
+
 // 0x13 - Game Cache
+// Handles game data caching.
 void gameCacheRecv(unsigned short position, int slot);
 // void gameCacheSend(char pos);
+
 // 0x14 - Drop Game Notification
+// Called when a player drops from the game.
 void dropGameNotification(unsigned short position, int slot);
 void dropGameRequest();
+
 // 0x15 - Ready to Play Notification
+// Signals that a player is ready to start.
 void readyToPlayNotificaiton();
 void readyToPlayRequest();
+
 // 0x16 - Connection Rejected Notification
+// Called when connection to server is rejected.
 void connectionRejectedNotification(unsigned short position, int slot);
+
 // 0x17 - Server Information Message
+// Displays information messages from the server.
 void serverInformationMessage(unsigned short position, int slot);
 
+// ============================================================================
+// Data Structures
+// ============================================================================
+
+/**
+ * @brief Structure to store recent server information.
+ */
 struct RECENT_SERVERS {
-  char server[1024];
-  char ip[1024];
-  char location[1024];
+  char server[1024];   /**< Server name */
+  char ip[1024];       /**< Server IP address */
+  char location[1024]; /**< Server location */
 };
 int const RECENT_MAX = 25;
 RECENT_SERVERS recentServers[RECENT_MAX];
 int recentCount = -1;
 
+/**
+ * @brief Structure to store favorite server information.
+ */
 struct FAVORITE_SERVERS {
-  char server[1024];
-  char ip[1024];
-  char location[1024];
-  char comments[1024];
+  char server[1024];   /**< Server name */
+  char ip[1024];       /**< Server IP address */
+  char location[1024]; /**< Server location */
+  char comments[1024]; /**< User comments */
 };
 int const FAVORITE_MAX = 25;
 FAVORITE_SERVERS favoriteServers[FAVORITE_MAX];
@@ -79,6 +137,10 @@ int favoriteCount = -1;
 // void p2pGameStart(char *data, int dLen);
 // void p2pGameDrop(char *data, int dLen);
 // void p2pGameReady(char *data, int dLen);
+
+// ============================================================================
+// Helper Functions
+// ============================================================================
 
 void loginToServer();
 void popupMenu(char num);
@@ -98,6 +160,8 @@ void gotoMessageType(unsigned short position, char msgType, int slot);
 void parseWaitingGames();
 void parseServerList3D();
 void displayStats();
+
+// List Item Adders
 void kServerlistAdditem(char *serverName, char *ip, char *ping, char *location,
                         char *users, char *games, char *version);
 void Serverlist3DAdditem(char *serverName, char *ip, char *ping, char *location,
@@ -114,6 +178,8 @@ void userlistAdditem(char *nick, char *ping, char *connection, char *userID,
                      char *status);
 void userlistAdditemAll();
 void gamelistAdditemAll();
+
+// Window Procedures
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 DWORD WINAPI callGameCallback(LPVOID lpParam);
 DWORD WINAPI recvLoop(LPVOID lpParam);
@@ -122,6 +188,8 @@ DWORD WINAPI ping3DServers(LPVOID lpParam);
 DWORD WINAPI continuousLoop(LPVOID lpParam);
 // DWORD WINAPI p2pLoop(LPVOID lpParam);
 // HANDLE p2pThread;
+
+// List Comparison Functions
 int CALLBACK lstUserlistCompareFunc(LPARAM i1, LPARAM i2, LPARAM);
 int CALLBACK lstGamelistCompareFunc(LPARAM i1, LPARAM i2, LPARAM);
 int CALLBACK lstServerlistKCompareFunc(LPARAM i1, LPARAM i2, LPARAM);
@@ -129,6 +197,8 @@ int CALLBACK lstServerlist3DCompareFunc(LPARAM i1, LPARAM i2, LPARAM);
 int CALLBACK lstWaitinglistCompareFunc(LPARAM i1, LPARAM i2, LPARAM);
 int CALLBACK lstRecentlistCompareFunc(LPARAM i1, LPARAM i2, LPARAM);
 int CALLBACK lstFavoritelistCompareFunc(LPARAM i1, LPARAM i2, LPARAM);
+
+// Subclass Procedures
 long CALLBACK SubProcTxtChat(HWND hwnd, UINT message, WPARAM wParam,
                              LPARAM lParam);
 WNDPROC EditProcTxtChat;
@@ -138,8 +208,7 @@ WNDPROC EditProcTxtGameChat;
 long CALLBACK SubProcTxtMaxUsers(HWND hwnd, UINT message, WPARAM wParam,
                                  LPARAM lParam);
 WNDPROC EditProcTxtMaxUsers;
-long CALLBACK SubProcTxtMaxPing(HWND hwnd, UINT message, WPARAM wParam,
-                                LPARAM lParam);
+long CALLBACK SubProcTxtMaxPing(HWND hwnd, UINT message, WPARAM wParam, lParam);
 WNDPROC EditProcTxtMaxPing;
 long CALLBACK SubProcTxtChatroom(HWND hwnd, UINT message, WPARAM wParam,
                                  LPARAM lParam);
@@ -155,6 +224,10 @@ long CALLBACK SubProcTxtNick(HWND hwnd, UINT message, WPARAM wParam,
 WNDPROC EditProcTxtNick;
 
 char *strToLower(TCHAR *str);
+
+// ============================================================================
+// UI Properties
+// ============================================================================
 
 // Control Properties
 DWORD const formProperties =
@@ -180,6 +253,8 @@ DWORD const labelProperties = SS_LEFT | WS_CHILD | WS_VISIBLE | WS_GROUP;
 DWORD const tabProperties = TCS_TABS | WS_CHILD | WS_VISIBLE | WS_TABSTOP;
 DWORD const checkProperties =
     BS_AUTOCHECKBOX | BS_NOTIFY | WS_CHILD | WS_VISIBLE | WS_TABSTOP;
+
+// UI Handles
 HWND form1;
 HWND txtGame;
 HWND btnChatroom;
@@ -248,6 +323,9 @@ HWND lstRecentList;
 HWND lstWaitingList;
 HWND lstFavoriteList;
 
+/**
+ * @brief Structure for Away Messages.
+ */
 struct AWAY_MESSAGES {
   char subject[1024];
   char message[1024];
